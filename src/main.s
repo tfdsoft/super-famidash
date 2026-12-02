@@ -18,14 +18,14 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;  GAMESTATES GO HERE!!!!
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-.include "titlescreen.s"
+.include "state_logos.s"
+.include "state_titlescreen.s"
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 .segment "BSS"
-    test: .res 1
-    funny_scroll_value: .res 2
     
 .segment "HIRAM1"   : far
+    b_gamestate: .res 1
 .segment "HIRAM2"   : far
 
 
@@ -45,11 +45,11 @@
 
 
         ;; TODO: MAKE SPCCALL MACRO
-        lda #^song_menu_theme
-        jsl SPC_SET_BANK
+        ;lda #^song_menu_theme
+        ;jsl SPC_SET_BANK
 
-        ldx #0
-        jsl SPC_LOAD
+        ;ldx #0
+        ;jsl SPC_LOAD
 
         lda #26
         jsl SPC_ALLOCATE_SOUND_REGION
@@ -58,16 +58,14 @@
         ldy #.LOWORD(sfx_SoundTable)
         jsl SPC_SET_SOUND_TABLE
 
-        ldx #0
-        jsl SPC_PLAY
+        ;ldx #0
+        ;jsl SPC_PLAY
 
-        ldx #$7f
+        ldx #$3f
         jsl SPC_SET_MODULE_VOLUME
 
         jsl SPC_PROCESS
 
-        lda #2
-        jsl SPC_PLAY_SOUND
 
 
         ; SET UP MODE 1
@@ -78,28 +76,28 @@
         ENGINECALL SE_PPU_SET_REGISTER, #5, #$79 ; bg2 tilemap: $7800, 64x32
         ENGINECALL SE_PPU_SET_REGISTER, #6, #$68 ; bg3 tilemap: $6800, 32x32 dual
         seta16
-        ENGINECALL SE_PPU_SET_REGISTER, #8, #$0400 ; bg chr: $0000, $0000, $4000, (unused)
+        ENGINECALL SE_PPU_SET_REGISTER, #8, #$0600 ; bg chr: $0000, $0000, $4000, (unused)
 
-
-
-        ;wdm #0
-        ;; single entry tests
-        ; VMAIN/properties, tile(8/16), vram addr
-        ;ENGINECALL SE_VRAM_BUFFER_ADD, #%11000000, #$2020, #$8080 ; word
-        ;ENGINECALL SE_VRAM_BUFFER_ADD, #%00000000, #$50, #$8083 ; byte
-
-        ;; multi entry tests
-        ; VMAIN/properties, length, vram addr, tile data addr
-        ;wdm #0
-        ;ENGINECALL SE_VRAM_BUFFER_ADD, #%10010000, #$10, #$9000, pal_super_cool_palette ; multi-byte, direct
 
 
         @loop:
             ENGINECALL SE_WAIT_VSYNC
             ENGINECALL SE_OAM_CLEAR
 
-            jsl state_titlescreen
+            setaxy8
+            lda b_gamestate
+            asl
+            tax
+            
+            ; man where was this instruction when i needed it on the nes
+            jsr (main_gamestate_jumper, x)
 
             brl @loop
+
+
+    main_gamestate_jumper:
+        .addr state_logos
+        .addr state_titlescreen
+
             
 

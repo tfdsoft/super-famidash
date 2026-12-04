@@ -23,9 +23,9 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 .segment "BSS"
+    b_gamestate: .res 1
     
 .segment "HIRAM1"   : far
-    b_gamestate: .res 1
 .segment "HIRAM2"   : far
 
 

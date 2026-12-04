@@ -24,17 +24,23 @@
         ENGINECALL SE_PPU_ENABLE_RENDERING
         ENGINECALL SE_PPU_FADE_SCREEN_BRIGHTNESS, #0, #15
 
+        setxy8
+        ldx #120
         @while_1:
+            phx
+
             ENGINECALL SE_WAIT_VSYNC
             ENGINECALL SE_OAM_CLEAR
             jsl SPC_PROCESS
 
-
-
-
-            brl @while_1
-
+            setxy8
+            plx
+            dex
+            bne @while_1
 
         @exit:
 
+        seta8
+        inc .loword(b_gamestate)
+        ENGINECALL SE_PPU_FADE_SCREEN_BRIGHTNESS, #15, #0
         rts

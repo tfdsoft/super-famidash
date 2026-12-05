@@ -41,14 +41,9 @@ SE_VRAM_BUFFER_ADD =			20
 
 
 SE_PPU_SET_REGISTER =			31
-
 SE_PPU_SET_SCROLL =				32
 
-SE_JOYPAD_RETURN_STATUS =		33
-
-
-
-
+SE_JOYPAD_GET =					33
 
 
 
@@ -193,8 +188,44 @@ SE_TEST_2 =				SE_BASE_ADDRESS + $303
 		lda arg1
 	.endif
 
+	.if n = SE_JOYPAD_GET
+		seta8
+		lda #0
+		xba
+		lda arg1
+	.endif
+
 	jsl SE_BASE_ADDRESS + (n*3)
+
+	.if n = SE_JOYPAD_GET
+		.a16	; for some reason everything breaks if i
+				; don't put this here
+	.endif
 .endmacro
+
+
+
+
+
+
+; CONTROLLER BUTTON MACROS
+CTRL_R = .loword($0010)
+CTRL_L = .loword($0020)
+CTRL_X = .loword($0040)
+CTRL_A = .loword($0080)
+
+CTRL_RIGHT 	= .loword($0100)
+CTRL_LEFT	= .loword($0200)
+CTRL_DOWN	= .loword($0400)
+CTRL_UP		= .loword($0800)
+CTRL_START	= .loword($1000)
+CTRL_SELECT = .loword($2000)
+CTRL_Y		= .loword($4000)
+CTRL_B		= .loword($8000)
+
+
+
+
 
 
 

@@ -55,10 +55,29 @@
 
 
 
+            setxy16
+            ENGINECALL SE_JOYPAD_GET, #%0100 ; port 1, pressed
+            sta __rc2
 
-            ENGINECALL SE_JOYPAD_RETURN_STATUS, #1
+            bit #CTRL_L
+            beq :+
+                seta8
+                setxy16
+                lda #2
+                jsl SPC_PLAY_SOUND
+            :
 
-
+            seta16
+            lda __rc2
+            bit #CTRL_R
+            beq :+
+                php
+                seta8
+                setxy16
+                lda #3
+                jsl SPC_PLAY_SOUND
+                plp
+            :
             
 
 

@@ -176,7 +176,7 @@
 	jmp se_ppu_set_register		;5d 31
 
 	jmp se_ppu_set_scroll	;60 32
-	jmp se_joypad_return_status	;63 33
+	jmp se_joypad_get		;63 33
 
 
 
@@ -1380,20 +1380,31 @@
 
 
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-	;;	se_joypad_return_status
+	;;	se_joypad_get
 	;;	description: get joypad status
 	;;	arguments:	a8 (joypad index)
 	;;	returns:	a16 (buttons pressed)
 	;;	clobbers:	X, P
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-	.proc se_joypad_return_status
+	;;	a8
+	;;	7  bit  0
+	;;	...t txx0
+	;;	   | |||
+	;;	   | |++-- Controller to pull from
+	;;	   +-+---- Input type
+	;;			  	0: Held (current frame)
+	;;				1: Pressed (current frame)
+	;;				2: Released (current frame)
+	;;				3: Held (previous frame)
+	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+	.proc se_joypad_get
 		.a8
 		asl
 		tax
 		
 		seta16
 		lda se_v_controller_1, x
-
+		
 		rtl
 	.endproc
 

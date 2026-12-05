@@ -65,7 +65,7 @@
         ENGINECALL SE_PPU_SET_REGISTER, #5, #$79 ; bg2 tilemap: $7800, 64x32
         ENGINECALL SE_PPU_SET_REGISTER, #6, #$68 ; bg3 tilemap: $6800, 32x32 dual
         seta16
-        ENGINECALL SE_PPU_SET_REGISTER, #8, #$0600 ; bg chr: $0000, $0000, $4000, (unused)
+        ENGINECALL SE_PPU_SET_REGISTER, #8, #$0600 ; bg chr: $0000, $0000, $6000, (unused)
 
 
 

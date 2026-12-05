@@ -6,7 +6,10 @@
         ENGINECALL SE_PPU_DISABLE_RENDERING
 
         DMA_VRAM (chr_titlescreen_end-chr_titlescreen), chr_titlescreen, $1000
-        DMA_VRAM (map_title_screen_end-map_title_screen), map_title_screen, $7000
+        DMA_VRAM (map_title_screen_bg1_end-map_title_screen_bg1), map_title_screen_bg1, $7000
+
+        DMA_VRAM (map_title_screen_bg2_end-map_title_screen_bg2), map_title_screen_bg2, $7800
+        DMA_VRAM (map_title_screen_bg2_end-map_title_screen_bg2), map_title_screen_bg2, $7c00 ; do this twice
         DMA_VRAM $100, chr_icon00, $4000
         DMA_VRAM $100, (chr_icon00+256), $4100
 
@@ -39,7 +42,7 @@
 
         ; turn on the screen; all the changes done to vram/cgram
         ; will be updated in nmi
-        ENGINECALL SE_PPU_ENABLE_LAYER_MAIN, #%10001 ; bg1, sprites
+        ENGINECALL SE_PPU_ENABLE_LAYER_MAIN, #%10011 ; bg1, bg2, sprites
         ENGINECALL SE_PPU_ENABLE_RENDERING
 
         ENGINECALL SE_PPU_FADE_SCREEN_BRIGHTNESS, #0, #15
@@ -78,6 +81,12 @@
                 jsl SPC_PLAY_SOUND
                 plp
             :
+
+            ENGINECALL SE_PPU_SET_SCROLL, #0, #0, #0
+
+            seta16
+            inc __rc18
+            ENGINECALL SE_PPU_SET_SCROLL, #1, __rc18, #0
             
 
 

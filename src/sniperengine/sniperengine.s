@@ -775,6 +775,7 @@
 		lda __rc2
 		sta se_v_ppu_bg1hofs_var, x ; x register selects the
 		lda __rc4					; background layer
+		dec	; account for the off-by-one error
 		sta se_v_ppu_bg1vofs_var, x
 
 		rtl
@@ -1404,7 +1405,7 @@
 		
 		seta16
 		lda se_v_controller_1, x
-		
+
 		rtl
 	.endproc
 

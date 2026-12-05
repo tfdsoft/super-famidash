@@ -41,7 +41,7 @@
     pal_super_cool_palette:
         .word RGB(0,0,31), RGB(0,0,$1f), RGB(0,0,$1a), RGB(0,0,$15)
         .word RGB(0,0,$10), RGB(0,0,$0b), RGB(0,0,$06), RGB(0,0,0)
-        .word RGB($8,$8,$1f),RGB($10,$10,$1f),RGB($18,$18,$1f),RGB($1f,$1f,$1f)
+        .word RGB($1f,$1f,$1f),RGB($1f,$0,$1f),RGB($1f,$0,$1f),RGB($1f,$0,$1f)
         pal_super_cool_palette_end:
 
     pal_title_screen:
@@ -54,9 +54,12 @@
         .byte $E0, $4F, $E0, $7F, $20, $67, $60, $4E, $80, $31, $C0, $18, $FF, $7F, $1F, $00
         pal_player_end:
         
-    map_title_screen:
-        .incbin "tilemaps/titlescreen.map"
-        map_title_screen_end:
+    map_title_screen_bg1:
+        .incbin "tilemaps/titlescreen_bg1.map"
+        map_title_screen_bg1_end:
+    map_title_screen_bg2:
+        .incbin "tilemaps/titlescreen_bg2.map"
+        map_title_screen_bg2_end:
     map_boot:
         .incbin "tilemaps/boot.map"
         map_boot_end:

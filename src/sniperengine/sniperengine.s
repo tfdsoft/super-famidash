@@ -39,11 +39,6 @@
 
 	se_v_vram_buffer_index: .res 1
 
-	se_v_controller_1:		.res 2
-	se_v_controller_2:		.res 2
-	se_v_controller_3:		.res 2
-	se_v_controller_4:		.res 2
-
 
 .segment .string(SE_BSS_SEGMENT) ;: SE_BSS_ADDR_TYPE
 
@@ -53,6 +48,24 @@
 
     se_v_oam1_buffer:       .res 512
     se_v_oam2_buffer:       .res 32
+
+	se_v_controller_1:		.res 2
+	se_v_controller_2:		.res 2
+	se_v_controller_3:		.res 2
+	se_v_controller_4:		.res 2
+	se_v_controller_1_pressed:	.res 2
+	se_v_controller_2_pressed:	.res 2
+	se_v_controller_3_pressed:	.res 2
+	se_v_controller_4_pressed:	.res 2
+	se_v_controller_1_released:	.res 2
+	se_v_controller_2_released:	.res 2
+	se_v_controller_3_released:	.res 2
+	se_v_controller_4_released:	.res 2
+
+	se_v_controller_1_previous:	.res 2
+	se_v_controller_2_previous:	.res 2
+	se_v_controller_3_previous:	.res 2
+	se_v_controller_4_previous:	.res 2
 
 	;; ANY se_ppu_set_register CALLS START HERE
     se_v_ppu_inidisp_var:   .res 1 ; 0
@@ -1608,6 +1621,8 @@
         
         inc se_v_frame_count
 
+		jsr __se_nmi_docontrollerfields
+
         plp
         ply
         plx
@@ -1615,6 +1630,44 @@
         plb
         rti
     .endproc
+
+	.proc __se_nmi_docontrollerfields
+		seta16
+		setxy8
+
+		ldx #0
+		@loop:
+			; pressed
+			lda se_v_controller_1_previous, x
+			eor #$ffff
+			and se_v_controller_1, x
+			sta se_v_controller_1_pressed, x
+
+			; released
+			lda se_v_controller_1, x
+			eor #$ffff
+			and se_v_controller_1_previous, x
+			sta se_v_controller_1_released, x
+
+			inx
+			inx
+			cpx #8 ; have we done four controllers?
+			bne @loop
+
+		; TODO: snes mouse
+
+		lda se_v_controller_1
+		sta se_v_controller_1_previous
+		lda se_v_controller_2
+		sta se_v_controller_2_previous
+		lda se_v_controller_3
+		sta se_v_controller_3_previous
+		lda se_v_controller_4
+		sta se_v_controller_4_previous
+		
+		rts
+
+	.endproc
 
 	.proc __se_nmi_updateppuregs
 		setaxy8
@@ -1676,6 +1729,7 @@
 
 		cpy #7
 		bne @skip_mode_7_regs
+			;; TODO: optimize these
 			ldx se_v_ppu_m7a_var+0
 			stx M7A
 			ldx se_v_ppu_m7a_var+1

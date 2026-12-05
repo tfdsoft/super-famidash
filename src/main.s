@@ -43,23 +43,12 @@
         jsl SPC_BOOT
         ENGINECALL SE_CPU_ENABLE_NMI
 
-
-        ;; TODO: MAKE SPCCALL MACRO
-        ;lda #^song_menu_theme
-        ;jsl SPC_SET_BANK
-
-        ;ldx #0
-        ;jsl SPC_LOAD
-
         lda #26
         jsl SPC_ALLOCATE_SOUND_REGION
 
         lda #^sfx_SoundTable
         ldy #.LOWORD(sfx_SoundTable)
         jsl SPC_SET_SOUND_TABLE
-
-        ;ldx #0
-        ;jsl SPC_PLAY
 
         ldx #$3f
         jsl SPC_SET_MODULE_VOLUME

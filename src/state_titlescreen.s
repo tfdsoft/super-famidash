@@ -23,8 +23,19 @@
         ldx #0
         jsl SPC_LOAD
 
+        jsl SPC_PROCESS
+
+        ;lda #^sfx_SoundTable
+        ;ldy #.LOWORD(sfx_SoundTable)
+        ;jsl SPC_SET_SOUND_TABLE
+
+        ;lda #26
+        ;jsl SPC_ALLOCATE_SOUND_REGION
+
         ldx #0
         jsl SPC_PLAY
+
+        ;jsl SPC_PROCESS
 
         ; turn on the screen; all the changes done to vram/cgram
         ; will be updated in nmi
@@ -32,6 +43,7 @@
         ENGINECALL SE_PPU_ENABLE_RENDERING
 
         ENGINECALL SE_PPU_FADE_SCREEN_BRIGHTNESS, #0, #15
+
 
         @loop:
             ENGINECALL SE_WAIT_VSYNC
@@ -41,10 +53,10 @@
             setxy16
             jsl SPC_PROCESS
 
-            
 
 
-            
+
+            ENGINECALL SE_JOYPAD_RETURN_STATUS, #1
 
 
             

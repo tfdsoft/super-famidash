@@ -67,6 +67,12 @@
         seta16
         ENGINECALL SE_PPU_SET_REGISTER, #8, #$0600 ; bg chr: $0000, $0000, $6000, (unused)
 
+        ; reset scroll so there's no snapping when fading in
+        ENGINECALL SE_PPU_SET_SCROLL, #0, #0, #0
+        ENGINECALL SE_PPU_SET_SCROLL, #1, #0, #0
+        ENGINECALL SE_PPU_SET_SCROLL, #2, #0, #0
+        ENGINECALL SE_PPU_SET_SCROLL, #3, #0, #0
+
 
 
         @loop:

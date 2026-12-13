@@ -76,7 +76,7 @@
 
 
         @loop:
-            ENGINECALL SE_WAIT_VSYNC
+            ENGINECALL SE_PPU_DISABLE_RENDERING
             ENGINECALL SE_OAM_CLEAR
 
             setaxy8

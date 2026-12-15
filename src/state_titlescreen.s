@@ -1,9 +1,7 @@
 .segment "CODE"
     state_titlescreen:
         setaxy8 ; set registers to a known size
-
         wdm #0
-        ENGINECALL SE_PPU_DISABLE_RENDERING
 
         DMA_VRAM (chr_titlescreen_end-chr_titlescreen), chr_titlescreen, $1000
         DMA_VRAM (map_title_screen_bg1_end-map_title_screen_bg1), map_title_screen_bg1, $7000

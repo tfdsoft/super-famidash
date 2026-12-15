@@ -1,9 +1,7 @@
 .segment "CODE"
     state_logos:
         setaxy8
-
         wdm #0
-        ENGINECALL SE_PPU_DISABLE_RENDERING
 
         DMA_VRAM (chr_font_pusab_2bpp_end-chr_font_pusab_2bpp), chr_font_pusab_2bpp, $6100
         DMA_VRAM (chr_logos_2bpp_end-chr_logos_2bpp), chr_logos_2bpp, $6400

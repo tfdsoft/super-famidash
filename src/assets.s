@@ -68,7 +68,7 @@
         pal_boot_end:
 
 
-    funny_metatile_test:
+    mspr_funny_metasprite_test:
         .byte $00, $00
         .byte $00, $00, $00, $20, $02
         .byte $10, $00, $02, $20, $02

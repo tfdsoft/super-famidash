@@ -116,6 +116,11 @@
 
     se_v_cpu_nmitimen_var:  .res 1
 
+	;; TODO: more cpu vars that need restoring
+
+
+	se_v_snesmod_automatic_updates:	.res 1
+
 
 .segment .string(SE_ENGINE_SEGMENT)
     ; every sniperengine instance starts with a jump table lmao
@@ -177,6 +182,9 @@
 
 	jmp se_ppu_set_scroll	;60 32
 	jmp se_joypad_get		;63 33
+
+	jmp se_snesmod_disable_automatic_updates	;66 34
+	jmp se_snesmod_enable_automatic_updates		;69 35
 
 
 
@@ -1389,10 +1397,10 @@
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 	;;	a8
 	;;	7  bit  0
-	;;	...t txx0
-	;;	   | |||
-	;;	   | |++-- Controller to pull from
-	;;	   +-+---- Input type
+	;;	.... ttxx
+	;;		 ||||
+	;;		 ||++- Controller to pull from
+	;;	   	 ++--- Input type
 	;;			  	0: Held (current frame)
 	;;				1: Pressed (current frame)
 	;;				2: Released (current frame)
@@ -1409,6 +1417,38 @@
 		rtl
 	.endproc
 
+
+
+
+	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+	;;	se_snesmod_disable_automatic_updates
+	;;	description: don't update music in nmi
+	;;	arguments:	none
+	;;	returns:	none
+	;;	clobbers:	none
+	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+	.proc se_snesmod_disable_automatic_updates
+		php
+		seta8
+		stz se_v_snesmod_automatic_updates
+		plp
+		rtl
+	.endproc
+
+	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+	;;	se_snesmod_enable_automatic_updates
+	;;	description: actually yeah we do need to update music in nmi
+	;;	arguments:	none
+	;;	returns:	none
+	;;	clobbers:	none
+	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+	.proc se_snesmod_enable_automatic_updates
+		php
+		seta8
+		inc se_v_snesmod_automatic_updates
+		plp
+		rtl
+	.endproc
 
 
 
@@ -1634,6 +1674,13 @@
         inc se_v_frame_count
 
 		jsr __se_nmi_docontrollerfields
+
+		seta8
+		lda se_v_snesmod_automatic_updates
+		beq @skip_snesmod_updates
+			setxy16
+			jsl spcProcess
+		@skip_snesmod_updates:
 
         plp
         ply
@@ -2791,7 +2838,7 @@ spcProcessStream:
 	rts
 	
 digi_rates:
-	.byte	0, 3, 5, 7, 9, 11, 13, 15, 17
+	.byte	0, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25
 
 ;;----------------------------------------------------------------------
 ;spcProcessDigital:

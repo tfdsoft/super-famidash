@@ -1,7 +1,11 @@
 .segment "CODE"
     state_titlescreen:
+
+        ;; locals
+            w_l_bg2_scroll_value = tmp+0
+        ;; ------
+
         setaxy8 ; set registers to a known size
-        wdm #0
 
         DMA_VRAM (chr_titlescreen_end-chr_titlescreen), chr_titlescreen, $1000
         DMA_VRAM (map_title_screen_bg1_end-map_title_screen_bg1), map_title_screen_bg1, $7000
@@ -15,6 +19,8 @@
         ENGINECALL SE_PPU_SET_PALETTE_SET, #.loword(pal_title_screen), #^pal_title_screen, #1
         ENGINECALL SE_PPU_SET_PALETTE_SET, #.loword(pal_player), #^pal_player, #8
 
+        seta16
+        stz w_l_bg2_scroll_value
 
         seta8
         setxy16
@@ -46,50 +52,67 @@
         ENGINECALL SE_PPU_FADE_SCREEN_BRIGHTNESS, #0, #15
 
 
-        @loop:
+        @while_1:
             ENGINECALL SE_WAIT_VSYNC
             ENGINECALL SE_OAM_CLEAR
 
             seta8
             setxy16
-            jsl SPC_PROCESS
+            ;jsl SPC_PROCESS
 
 
 
             setxy16
             ENGINECALL SE_JOYPAD_GET, #%0100 ; port 1, pressed
-            sta __rc2
+            sta __rc18
 
-            bit #CTRL_L
+            lda #CTRL_L
+            bit __rc18
+            beq :+
+                seta8
+                setxy16
+                lda #1
+                jsl SPC_PLAY_SOUND
+            :
+
+            seta16
+            lda #CTRL_R
+            bit __rc18
+            beq :+
+                seta8
+                setxy16
+                lda #3
+                jsl SPC_PLAY_SOUND
+            :
+
+            seta16
+            lda #CTRL_START
+            bit __rc18
             beq :+
                 seta8
                 setxy16
                 lda #2
                 jsl SPC_PLAY_SOUND
+                .a8
+                lda #2
+                sta b_gamestate
+                brl @exit_while_1
             :
+            
+
+
+            ;ENGINECALL SE_PPU_SET_SCROLL, #0, #0, #0
 
             seta16
-            lda __rc2
-            bit #CTRL_R
-            beq :+
-                php
-                seta8
-                setxy16
-                lda #3
-                jsl SPC_PLAY_SOUND
-                plp
-            :
-
-            ENGINECALL SE_PPU_SET_SCROLL, #0, #0, #0
-
-            seta16
-            inc __rc18
-            ENGINECALL SE_PPU_SET_SCROLL, #1, __rc18, #0
+            inc w_l_bg2_scroll_value
+            ENGINECALL SE_PPU_SET_SCROLL, #1, w_l_bg2_scroll_value, #0
             
 
 
             ENGINECALL SE_GRAY_LINE
-            brl @loop
+            brl @while_1
         
-        @return:
+        @exit_while_1:
+
+        ENGINECALL SE_PPU_FADE_SCREEN_BRIGHTNESS, #15, #0
         rts

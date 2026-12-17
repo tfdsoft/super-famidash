@@ -20,10 +20,13 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 .include "state_logos.s"
 .include "state_titlescreen.s"
+.include "state_game.s"
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 .segment "BSS"
+    tmp:        .res 8 ; **use locally**
     b_gamestate: .res 1
+
     
 .segment "HIRAM1"   : far
 .segment "HIRAM2"   : far
@@ -36,14 +39,15 @@
         ENGINECALL SE_PPU_CLEAR_PALETTE
         ENGINECALL SE_PPU_SET_SCREEN_BRIGHTNESS, #0
 
+
+        ENGINECALL SE_CPU_DISABLE_NMI
         ; load music lmao
         seta8
         setxy16
-        ENGINECALL SE_CPU_DISABLE_NMI
         jsl SPC_BOOT
         ENGINECALL SE_CPU_ENABLE_NMI
-
-        lda #26
+        ENGINECALL SE_SNESMOD_DISABLE_AUTOMATIC_UPDATES
+        lda #25
         jsl SPC_ALLOCATE_SOUND_REGION
 
         lda #^sfx_SoundTable
@@ -54,8 +58,7 @@
         jsl SPC_SET_MODULE_VOLUME
 
         jsl SPC_PROCESS
-
-
+        ENGINECALL SE_SNESMOD_ENABLE_AUTOMATIC_UPDATES
 
         ; SET UP MODE 1
         seta8 ;TODO: replace register numbers with labels
@@ -93,6 +96,7 @@
     main_gamestate_jumper:
         .addr state_logos
         .addr state_titlescreen
+        .addr state_game
 
             
 

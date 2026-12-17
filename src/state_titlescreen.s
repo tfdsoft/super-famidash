@@ -91,6 +91,8 @@
             beq :+
                 seta8
                 setxy16
+                jsl SPC_STOP
+                JSL SPC_PROCESS
                 lda #2
                 jsl SPC_PLAY_SOUND
                 .a8

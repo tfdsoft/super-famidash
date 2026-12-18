@@ -9,7 +9,7 @@ main:
 	ca65 src/sniperengine/sniperengine.s $(CA65ARGS) -o TMP/sniperengine.o -g
 
 	mkdir -p OUT
- mkdir -p OUT/main
+	mkdir -p OUT/main
 	ld65 TMP/*.o -C exhirom.cfg -o OUT/main/test.sfc --dbgfile OUT/main/test.dbg
 
 clean:

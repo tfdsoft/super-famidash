@@ -27,7 +27,7 @@
         @while_1:
             phx
 
-            ENGINECALL SE_WAIT_VSYNC
+            ENGINECALL SE_GPL_WAIT_VSYNC
             ENGINECALL SE_OAM_CLEAR
             jsl SPC_PROCESS
 

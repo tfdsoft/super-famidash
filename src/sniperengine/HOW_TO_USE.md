@@ -35,7 +35,7 @@ if P is clobbered, assume the register size isn't preserved.
 |Function Name|Type|Description|Arguments|Clobbers|Returns|
 |--|--|--|--|--|--|
 |SE_INIT|Misc.|Init CPU/PPU registers|none|A X D|none|
-|SE_WAIT_VSYNC|CPU|Put the CPU in low power mode until V-Blank starts|none|A|none|
+|SE_GPL_WAIT_VSYNC|CPU|Put the CPU in low power mode until V-Blank starts|none|A|none|
 |SE_CPU_DISABLE_NMI|CPU|Disable the CPU's NMI signal|none|A P|none|
 |SE_CPU_ENABLE_NMI|CPU|Enable the CPU's NMI signal|none|A P|none|
 |SE_PPU_DISABLE_RENDERING|Video|Disable PPU output at the next V-Blank|none|A P|none|

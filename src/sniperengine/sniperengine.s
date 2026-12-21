@@ -129,7 +129,7 @@
     jmp se_init 						;00
 
     ;; PPU ROUTINES
-    jmp se_wait_vsync					;03	 1
+    jmp se_gpl_wait_vsync				;03	 1
 
 	;; cpu nmi flag
     jmp se_cpu_disable_nmi				;06	 2
@@ -186,7 +186,7 @@
 	jmp se_snesmod_disable_automatic_updates	;66 34
 	jmp se_snesmod_enable_automatic_updates		;69 35
 
-
+	jmp se_gpl_lerp_color_single	;6c 36
 
 
 
@@ -367,13 +367,13 @@
 
 
     ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-    ;;  se_wait_vsync
+    ;;  se_gpl_wait_vsync
     ;;  description: halts the cpu until the next nmi finishes
     ;;  arguments:  none
     ;;  returns:    none
     ;;  clobbers:   A
     ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-    .proc se_wait_vsync
+    .proc se_gpl_wait_vsync
         php
         seta8
         lda #1
@@ -463,7 +463,7 @@
 
     __se_ppu_inidisp_common:
         sta se_v_ppu_inidisp_var
-		jml se_wait_vsync
+		jml se_gpl_wait_vsync
 
 
     ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -508,7 +508,7 @@
         bra @check_equal
 
         @fade_loop:
-            jsl se_wait_vsync
+            jsl se_gpl_wait_vsync
 
             lda __rc3
             cmp __rc4
@@ -1449,6 +1449,187 @@
 		plp
 		rtl
 	.endproc
+
+
+
+
+	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+	;;	se_gpl_lerp_color_single
+	;;	description: actually yeah we do need to update music in nmi
+	;;	arguments:	A8 (alpha)
+	;;				__rc2(16) (color 1)
+	;;				__rc4(16) (color 2)
+	;;	returns:	A16 (lerped color)
+	;;	clobbers:	X,__rc6-__rc12
+	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+	.proc se_gpl_lerp_color_single
+		l_col1 = __rc2
+		l_col2 = __rc4
+		l_color1_R = __rc6
+		l_color2_R = __rc7
+		l_color1_G = __rc8
+		l_color2_G = __rc9
+		l_color1_B = __rc10
+		l_color2_B = __rc11
+		l_alpha = __rc12
+
+		; ok so the math is
+		; ((c1 * (255-A)) + (c2 * A)) / 256
+		; ...
+		; what could possibly go right?
+
+		;wdm #0
+		setaxy8
+
+		;; break out both colors ;;
+		;red
+		lda l_col2
+		xba
+		lda l_col1
+		seta16
+		and #$1f1f
+		sta l_color1_R
+		;blue
+		seta8
+		lda l_col2 + 1
+		lsr
+		lsr
+		xba
+		lda l_col1 + 1
+		lsr
+		lsr
+		seta16
+		and #$1f1f
+		sta l_color2_B
+		;green
+		;A is already 16 wide
+		lda l_col1
+		asl
+		asl
+		asl
+		xba
+		tax
+		lda l_col2
+		asl
+		asl
+		asl
+		seta8
+		txa
+		seta16
+		and #$1f1f
+		sta l_color1_G
+
+		;; colors are separated, start averaging ;;
+		;; use color 1 as temp storage
+		ldx l_alpha
+
+		seta8
+		;;red;;
+		;weigh1
+		lda l_color1_R
+		sta WRMPYA
+		lda #$ff
+		clc
+		sbc l_alpha
+		sta WRMPYB	; wait 8 cycles for full output
+		nop			; 2
+		lda RDMPYH	; 5 ; only 5 bits required
+		sta l_color1_R
+		;weigh2
+		lda l_color2_R
+		sta WRMPYA
+		stx WRMPYB	; wait 8 cycles for full output
+		nop			; 2
+		lda RDMPYH	; 5 ; only 5 bits required
+		;average
+		clc
+		adc l_color1_R
+		sta l_color1_R
+
+		;;green;;
+		;weigh1
+		lda l_color1_G
+		sta WRMPYA
+		lda #$ff
+		clc
+		sbc l_alpha
+		sta WRMPYB	; wait 8 cycles for full output
+		nop			; 2
+		lda RDMPYH	; 5 ; only 5 bits required
+		sta l_color1_G
+		;weigh2
+		lda l_color2_G
+		sta WRMPYA
+		stx WRMPYB	; wait 8 cycles for full output
+		nop			; 2
+		lda RDMPYH	; 5 ; only 5 bits required
+		;average
+		clc
+		adc l_color1_G
+		sta l_color1_G
+
+		;;blue;;
+		;weigh1
+		lda l_color1_B
+		sta WRMPYA
+		lda #$ff
+		clc
+		sbc l_alpha
+		sta WRMPYB	; wait 8 cycles for full output
+		nop			; 2
+		lda RDMPYH	; 5 ; only 5 bits required
+		sta l_color1_B
+		;weigh2
+		lda l_color2_B
+		sta WRMPYA
+		stx WRMPYB	; wait 8 cycles for full output
+		nop			; 2
+		lda RDMPYH	; 5 ; only 5 bits required
+		;average
+		clc
+		adc l_color1_B
+		sta l_color1_B
+
+		;; reconstruct the color ;;
+		seta16
+		lda #0
+		lsr l_color1_R
+		rol
+		lsr l_color1_R
+		rol
+		lsr l_color1_R
+		rol
+		lsr l_color1_R
+		rol
+		lsr l_color1_R
+		rol
+		lsr l_color1_G
+		rol
+		lsr l_color1_G
+		rol
+		lsr l_color1_G
+		rol
+		lsr l_color1_G
+		rol
+		lsr l_color1_G
+		rol
+		lsr l_color1_B
+		rol
+		lsr l_color1_B
+		rol
+		lsr l_color1_B
+		rol
+		lsr l_color1_B
+		rol
+		lsr l_color1_B
+		rol
+		lsr
+
+		;;congratulation, lerped color is complete!;;
+		;;return from here;;
+		rtl
+	.endproc
+
 
 
 

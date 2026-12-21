@@ -4,7 +4,7 @@ SE_BASE_ADDRESS = $809000
 
 SE_INIT =                   	0
 
-SE_WAIT_VSYNC =             	1
+SE_GPL_WAIT_VSYNC =             	1
 
 SE_CPU_DISABLE_NMI =        	2
 SE_CPU_ENABLE_NMI =         	3
@@ -47,6 +47,8 @@ SE_JOYPAD_GET =					33
 
 SE_SNESMOD_DISABLE_AUTOMATIC_UPDATES = 	34
 SE_SNESMOD_ENABLE_AUTOMATIC_UPDATES = 	35
+
+SE_GPL_LERP_COLOR_SINGLE =		36
 
 
 SPC_BOOT =                  SE_BASE_ADDRESS + $80
@@ -197,9 +199,19 @@ SE_TEST_2 =				SE_BASE_ADDRESS + $303
 		lda arg1
 	.endif
 
+	.if n = SE_GPL_LERP_COLOR_SINGLE
+		seta16
+		lda arg2
+		sta __rc2
+		lda arg3
+		sta __rc4
+		seta8
+		lda arg1
+	.endif
+
 	jsl SE_BASE_ADDRESS + (n*3)
 
-	.if n = SE_JOYPAD_GET
+	.if n = SE_JOYPAD_GET || n = SE_GPL_LERP_COLOR_SINGLE
 		.a16	; for some reason everything breaks if i
 				; don't put this here
 	.endif

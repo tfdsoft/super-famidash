@@ -53,7 +53,7 @@
 
 
         @while_1:
-            ENGINECALL SE_WAIT_VSYNC
+            ENGINECALL SE_GPL_WAIT_VSYNC
             ENGINECALL SE_OAM_CLEAR
 
             seta8

@@ -1460,7 +1460,7 @@
 	;;				__rc2(16) (color 1)
 	;;				__rc4(16) (color 2)
 	;;	returns:	A16 (lerped color)
-	;;	clobbers:	X,__rc6-__rc12
+	;;	clobbers:	X,Y,__rc6-__rc12
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 	.proc se_gpl_lerp_color_single
 		l_col1 = __rc2
@@ -1479,7 +1479,8 @@
 		; what could possibly go right?
 
 		;wdm #0
-		setaxy8
+		setaxy8	; set registers to known sizes
+		ldy #0	; this'll come in handy later!
 		sta l_alpha
 
 		;; break out the colors ;;
@@ -1490,18 +1491,18 @@
 		seta16
 		and #$1f1f
 		sta l_color1_R
+
 		;blue
 		seta8
 		lda l_col2 + 1
-		lsr
-		lsr
 		xba
 		lda l_col1 + 1
-		lsr
-		lsr
 		seta16
-		and #$1f1f
+		and #$7c7c
+		lsr
+		lsr
 		sta l_color1_B
+
 		;green
 		;A is already 16 wide
 		lda l_col1
@@ -1524,13 +1525,14 @@
 		;; use color 1 as temp storage
 		ldx l_alpha
 
-		seta8
+		;seta8
+		sep #%00100001 ; set carry here as a microoptimization
 		;;red;;
 		;weigh1
 		lda l_color1_R
 		sta WRMPYA
-		lda #$00
-		sec
+		tya ;lda #$00
+		;sec	;save 2 cycles :yay:
 		sbc l_alpha
 		sta WRMPYB	; wait 8 cycles for full output
 		nop			; 2
@@ -1543,7 +1545,7 @@
 		nop			; 2
 		lda RDMPYH	; 5 ; only 5 bits required
 		;average
-		clc
+		;clc	; the SBC we did above always clears carry
 		adc l_color1_R
 		sta l_color1_R
 
@@ -1551,7 +1553,7 @@
 		;weigh1
 		lda l_color1_G
 		sta WRMPYA
-		lda #$00
+		tya ;lda #$00	
 		sec
 		sbc l_alpha
 		sta WRMPYB	; wait 8 cycles for full output
@@ -1565,7 +1567,7 @@
 		nop			; 2
 		lda RDMPYH	; 5 ; only 5 bits required
 		;average
-		clc
+		;clc	; the SBC we did above always clears carry
 		adc l_color1_G
 		sta l_color1_G
 
@@ -1573,7 +1575,7 @@
 		;weigh1
 		lda l_color1_B
 		sta WRMPYA
-		lda #$00
+		tya ;lda #$00
 		sec
 		sbc l_alpha
 		sta WRMPYB	; wait 8 cycles for full output
@@ -1587,7 +1589,7 @@
 		nop			; 2
 		lda RDMPYH	; 5 ; only 5 bits required
 		;average
-		clc
+		;clc	; the SBC we did above always clears carry
 		adc l_color1_B
 		sta l_color1_B
 
@@ -1611,21 +1613,7 @@
 		asl
 		asl
 		ora l_color1_R
-		;seta16
-		;lda l_color1_G
-		;asl
-		;asl
-		;asl
-		;asl
-		;asl
-		;tsb l_color1_R ; I FOUND A USE FOR TSB!!!!
-		;lda l_color1_B
-		;xba
-		;asl
-		;asl
-		;tsb l_color1_R
 
-		;lda l_color1_R
 		;;congratulation, lerped color is complete!;;
 		;;return from here;;
 		rtl

@@ -83,10 +83,13 @@
             ENGINECALL SE_GPL_WAIT_VSYNC
 
             setaxy8
-            inc tmp+0
+            lda tmp + 0
+            clc
+            adc #4
+            sta tmp + 0
 
             wdm #0
-            ENGINECALL SE_GPL_LERP_COLOR_SINGLE, tmp+0, #RGB(31,0,0), #RGB(31,31,31)
+            ENGINECALL SE_GPL_LERP_COLOR_SINGLE, tmp+0, #RGB(31,0,0), #RGB(0,31,31)
             wdm #$ff
 
             ldx #0

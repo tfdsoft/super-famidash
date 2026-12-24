@@ -1455,7 +1455,7 @@
 
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 	;;	se_gpl_lerp_color_single
-	;;	description: actually yeah we do need to update music in nmi
+	;;	description: average two colors (with weight)
 	;;	arguments:	A8 (alpha)
 	;;				__rc2(16) (color 1)
 	;;				__rc4(16) (color 2)
@@ -1480,8 +1480,9 @@
 
 		;wdm #0
 		setaxy8
+		sta l_alpha
 
-		;; break out both colors ;;
+		;; break out the colors ;;
 		;red
 		lda l_col2
 		xba
@@ -1500,7 +1501,7 @@
 		lsr
 		seta16
 		and #$1f1f
-		sta l_color2_B
+		sta l_color1_B
 		;green
 		;A is already 16 wide
 		lda l_col1
@@ -1528,8 +1529,8 @@
 		;weigh1
 		lda l_color1_R
 		sta WRMPYA
-		lda #$ff
-		clc
+		lda #$00
+		sec
 		sbc l_alpha
 		sta WRMPYB	; wait 8 cycles for full output
 		nop			; 2
@@ -1550,8 +1551,8 @@
 		;weigh1
 		lda l_color1_G
 		sta WRMPYA
-		lda #$ff
-		clc
+		lda #$00
+		sec
 		sbc l_alpha
 		sta WRMPYB	; wait 8 cycles for full output
 		nop			; 2
@@ -1572,8 +1573,8 @@
 		;weigh1
 		lda l_color1_B
 		sta WRMPYA
-		lda #$ff
-		clc
+		lda #$00
+		sec
 		sbc l_alpha
 		sta WRMPYB	; wait 8 cycles for full output
 		nop			; 2
@@ -1591,40 +1592,40 @@
 		sta l_color1_B
 
 		;; reconstruct the color ;;
-		seta16
-		lda #0
-		lsr l_color1_R
-		rol
-		lsr l_color1_R
-		rol
-		lsr l_color1_R
-		rol
-		lsr l_color1_R
-		rol
-		lsr l_color1_R
-		rol
-		lsr l_color1_G
-		rol
-		lsr l_color1_G
-		rol
-		lsr l_color1_G
-		rol
-		lsr l_color1_G
-		rol
-		lsr l_color1_G
-		rol
-		lsr l_color1_B
-		rol
-		lsr l_color1_B
-		rol
-		lsr l_color1_B
-		rol
-		lsr l_color1_B
-		rol
-		lsr l_color1_B
-		rol
-		lsr
+		
+		; experimental TSB method!!!
+		stz l_color2_R
+		stz l_color2_G
+		stz l_color2_B
 
+		seta16
+		lda l_color1_B
+		xba
+		lsr
+		lsr
+		lsr
+		ora l_color1_G
+		asl
+		asl
+		asl
+		asl
+		asl
+		ora l_color1_R
+		;seta16
+		;lda l_color1_G
+		;asl
+		;asl
+		;asl
+		;asl
+		;asl
+		;tsb l_color1_R ; I FOUND A USE FOR TSB!!!!
+		;lda l_color1_B
+		;xba
+		;asl
+		;asl
+		;tsb l_color1_R
+
+		;lda l_color1_R
 		;;congratulation, lerped color is complete!;;
 		;;return from here;;
 		rtl

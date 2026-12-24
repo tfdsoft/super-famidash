@@ -84,7 +84,9 @@ SE_TEST =				SE_BASE_ADDRESS + $300
 SE_TEST_2 =				SE_BASE_ADDRESS + $303
 
 
-
+.macro ENGINECALL_ARGLESS n
+	jsl SE_BASE_ADDRESS + (n * 3)
+.endmacro
 
 ; this is the shittest macro in the history of history
 .macro ENGINECALL n, arg1, arg2, arg3, arg4, arg5

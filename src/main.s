@@ -76,29 +76,8 @@
         ENGINECALL SE_PPU_SET_SCROLL, #2, #0, #0
         ;ENGINECALL SE_PPU_SET_SCROLL, #3, #0, #0
 
-        ENGINECALL SE_PPU_SET_SCREEN_BRIGHTNESS, #15
-        ENGINECALL SE_PPU_ENABLE_RENDERING
-
-        @SUPER_EPIc_loop:
-            ENGINECALL SE_GPL_WAIT_VSYNC
-
-            setaxy8
-            lda tmp + 0
-            clc
-            adc #4
-            sta tmp + 0
-
-            wdm #0
-            ENGINECALL SE_GPL_LERP_COLOR_SINGLE, tmp+0, #RGB(31,0,0), #RGB(0,31,31)
-            wdm #$ff
-
-            ldx #0
-            JSL SE_BASE_ADDRESS + (SE_PPU_SET_PALETTE_COLOR*3)
-
-
-            ENGINECALL SE_GRAY_LINE
-            brl @SUPER_EPIc_loop
-
+        ;ENGINECALL SE_PPU_SET_SCREEN_BRIGHTNESS, #15
+        ;ENGINECALL SE_PPU_ENABLE_RENDERING
 
 
         @loop:

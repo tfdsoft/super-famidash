@@ -1480,7 +1480,7 @@
 
 		;wdm #0
 		setaxy8	; set registers to known sizes
-		ldy #0	; this'll come in handy later!
+		ldy #$ff	; this'll come in handy later!
 		sta l_alpha
 
 		;; break out the colors ;;
@@ -1527,11 +1527,12 @@
 
 		;seta8
 		sep #%00100001 ; set carry here as a microoptimization
+
 		;;red;;
 		;weigh1
 		lda l_color1_R
 		sta WRMPYA
-		tya ;lda #$00
+		tya ;lda #$ff
 		;sec	;save 2 cycles :yay:
 		sbc l_alpha
 		sta WRMPYB	; wait 8 cycles for full output
@@ -1545,7 +1546,7 @@
 		nop			; 2
 		lda RDMPYH	; 5 ; only 5 bits required
 		;average
-		;clc	; the SBC we did above always clears carry
+		;clc	; the SBC done above clears carry
 		adc l_color1_R
 		sta l_color1_R
 
@@ -1553,7 +1554,7 @@
 		;weigh1
 		lda l_color1_G
 		sta WRMPYA
-		tya ;lda #$00	
+		tya ;lda #$ff	
 		sec
 		sbc l_alpha
 		sta WRMPYB	; wait 8 cycles for full output
@@ -1567,7 +1568,7 @@
 		nop			; 2
 		lda RDMPYH	; 5 ; only 5 bits required
 		;average
-		;clc	; the SBC we did above always clears carry
+		;clc	; the SBC done above clears carry
 		adc l_color1_G
 		sta l_color1_G
 
@@ -1575,7 +1576,7 @@
 		;weigh1
 		lda l_color1_B
 		sta WRMPYA
-		tya ;lda #$00
+		tya ;lda #$ff
 		sec
 		sbc l_alpha
 		sta WRMPYB	; wait 8 cycles for full output
@@ -1589,13 +1590,11 @@
 		nop			; 2
 		lda RDMPYH	; 5 ; only 5 bits required
 		;average
-		;clc	; the SBC we did above always clears carry
+		;clc	; the SBC done above clears carry
 		adc l_color1_B
 		sta l_color1_B
 
 		;; reconstruct the color ;;
-		
-		; experimental TSB method!!!
 		stz l_color2_R
 		stz l_color2_G
 		stz l_color2_B

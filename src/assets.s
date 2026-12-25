@@ -33,7 +33,7 @@
         .incbin "chr/icon00.chr"
 
 
-.segment "BANK_41"
+.segment "BANK_41" : far
 
 
 .segment "BANK_42" : far
@@ -75,6 +75,12 @@
         .byte $00, $10, $04, $20, $02
         .byte $10, $10, $06, $20, $02
         .byte $80
+
+    
+    pal_player_colors:
+        .word RGB($0f,$1f,$00), RGB($00,$1f,$00), RGB($00,$1f,$0f), RGB($00,$1f,$1f)
+        .word RGB($00,$0f,$1f), RGB($00,$00,$1f), RGB($0f,$00,$1f), RGB($1f,$00,$1f)
+        .word RGB($1f,$00,$0f), RGB($1f,$00,$00), RGB($1f,$0f,$00), RGB($1f,$1f,$00)
 
 
 

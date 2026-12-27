@@ -26,6 +26,7 @@
 .segment "BANK_3F" : far
     chr_level_bg01:
         .incbin "chr/level_bg01_tileset.chr"
+        chr_level_bg01_end:
 
 
 .segment "BANK_40" : far

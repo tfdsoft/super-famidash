@@ -8,12 +8,9 @@
 
 .include "reset.s"
 
-
 ;; pretty much everything you want your game to use
 ;; goes in assets.s
 .include "assets.s"
-
-
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;  GAMESTATES GO HERE!!!!

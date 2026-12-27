@@ -159,7 +159,7 @@
 
 
 	;; vram buffer stuff
-	jmp _UNUSED ; se_vram_buffer_flush		;39	19
+	jmp se_vram_buffer_flush		;39	19
 
 	; se_vram_buffer_add is the general-purpose
 	; version of the function, where the programmer
@@ -1261,6 +1261,25 @@
 	;;				address to pull the transfer data from.
 	;;		
 
+	.proc se_vram_buffer_flush
+		setaxy8
+		ldx #0
+
+		@loop:
+			; check if VMAIN inc amount is 3
+			lda se_v_vram_buffer, x
+			bit #%00000011
+			beq @exit
+				; if you made it here,
+				; guess what? we got shit to do
+				; first, write VMAIN
+				sta VMAIN
+
+
+		@exit:
+		rtl
+	.endproc
+
 
 	;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
     ;;  se_vram_buffer_add
@@ -1613,6 +1632,7 @@
 		asl
 		ora l_color1_R
 
+		;wdm #$ff
 		;;congratulation, lerped color is complete!;;
 		;;return from here;;
 		rtl
@@ -1645,6 +1665,10 @@
 	.endproc
 
 
+
+
+
+	
 
 
 
@@ -2146,7 +2170,8 @@ SoundTable:	.res 3
 .bss
 ;======================================================================
 
-spc_fifo:	.res 256	; 128-byte command fifo
+.align 256
+spc_fifo:	.res 256	; 256-byte command fifo
 spc_sfx_next:	.res 1
 spc_q:		.res 1
 

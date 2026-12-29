@@ -1293,12 +1293,12 @@
 					; if data size is a byte
 						;seta8
 						bit #%10000000
-						beq :+
+						;beq :+
 						lda se_v_vram_buffer, x
 						sta VMDATAL
 						inx
 						bra @loop
-					single_is_word: 
+					@single_is_word: 
 					; if data size is a word
 						;beq 
 						lda se_v_vram_buffer, x

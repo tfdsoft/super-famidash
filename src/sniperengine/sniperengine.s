@@ -1267,6 +1267,7 @@
 
 		@loop:
 			; check if VMAIN inc amount is 3
+			seta8
 			lda se_v_vram_buffer, x
 			bit #%00000011
 			beq @exit
@@ -1274,6 +1275,42 @@
 				; guess what? we got shit to do
 				; first, write VMAIN
 				sta VMAIN
+				tay
+				
+				inx
+				seta16
+				lda se_v_vram_buffer, x
+				sta VMADDL
+				inx
+				inx
+				seta8
+				tya
+				bit #%00010000 ; check if single or multi
+				beq @is_multi
+				@is_single:
+					bit #%01000000
+					beq @single_is_word 
+					; if data size is a byte
+						;seta8
+						bit #%10000000
+						beq :+
+						lda se_v_vram_buffer, x
+						sta VMDATAL
+						inx
+						bra @loop
+					single_is_word: 
+					; if data size is a word
+						beq 
+						lda se_v_vram_buffer, x
+						sta VMDATAL
+						inx
+						bra @loop
+					
+
+
+				@is_multi:
+
+
 
 
 		@exit:

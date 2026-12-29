@@ -1300,7 +1300,7 @@
 						bra @loop
 					single_is_word: 
 					; if data size is a word
-						beq 
+						;beq 
 						lda se_v_vram_buffer, x
 						sta VMDATAL
 						inx
